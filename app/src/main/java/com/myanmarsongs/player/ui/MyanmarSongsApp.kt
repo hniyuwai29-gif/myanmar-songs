@@ -3,6 +3,7 @@ package com.myanmarsongs.player.ui
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -71,7 +72,7 @@ fun MyanmarSongsApp(
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    var currentDestination by remember {
+    var currentDestination by rememberSaveable {
         mutableStateOf(LibraryDestination.SONGS)
     }
 
@@ -81,6 +82,11 @@ fun MyanmarSongsApp(
 
     val playbackController = remember(context.applicationContext) {
         PlaybackHistory.getController(context.applicationContext)
+    }
+
+    var playerScreen by rememberSaveable { mutableStateOf(0) }
+    BackHandler(enabled = playerScreen != 0) {
+        playerScreen = if (playerScreen == 2) 1 else 0
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -128,14 +134,16 @@ fun MyanmarSongsApp(
     CompositionLocalProvider(
         LocalPlaylistAction provides { song -> pickerSong = song },
         LocalFavoriteIds provides favoriteIds,
-        LocalFavoriteAction provides favorites::toggle
+        LocalFavoriteAction provides favorites::toggle,
+        LocalQueueAction provides playbackController::addToQueue
     ) {
     Scaffold(
         bottomBar = {
-            Column {
+            if (playerScreen == 0) Column {
                 if (uiState.hasPermission) {
                     MiniPlayer(
                         playbackController = playbackController,
+                        onOpenNowPlaying = { playerScreen = 1 },
                         onPlayPauseClick = {
                             playbackController.togglePlayPause()
                         }
@@ -194,7 +202,10 @@ fun MyanmarSongsApp(
                     }
                 )
             } else {
-                when (currentDestination) {
+                when (playerScreen) {
+                    1 -> NowPlayingScreen(playbackController, onBack = { playerScreen = 0 }, onQueue = { playerScreen = 2 })
+                    2 -> QueueScreen(playbackController, uiState.songs, onBack = { playerScreen = 1 })
+                    else -> when (currentDestination) {
                     LibraryDestination.SONGS -> AllSongsScreen(
                         viewModel = viewModel,
                         playbackController = playbackController
@@ -213,6 +224,7 @@ fun MyanmarSongsApp(
                         viewModel = viewModel,
                         playbackController = playbackController
                     )
+                    }
                 }
             }
         }
