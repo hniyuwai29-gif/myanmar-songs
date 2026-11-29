@@ -7,6 +7,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import android.provider.DocumentsContract
+import android.os.Environment
 import androidx.core.content.ContextCompat
 import com.myanmarsongs.player.core.model.Song
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +53,8 @@ class MediaStoreScanner(context: Context) {
     }
 
     fun scanSongs(
-        batchSize: Int = DEFAULT_BATCH_SIZE
+        batchSize: Int = DEFAULT_BATCH_SIZE,
+        folderUri: Uri? = null
     ): Flow<List<Song>> = flow {
 
         require(batchSize > 0) {
@@ -77,10 +80,33 @@ class MediaStoreScanner(context: Context) {
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.DATE_ADDED,
             MediaStore.Audio.Media.DISPLAY_NAME
-        )
+        ) + if (folderUri == null) emptyArray<String>() else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) arrayOf(MediaStore.Audio.Media.RELATIVE_PATH, MediaStore.Audio.Media.VOLUME_NAME) else arrayOf(MediaStore.Audio.Media.DATA)
 
-        val selection =
-            "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+        var folderVolume: String? = null
+        var folderPrefix: String? = null
+        if (folderUri != null) {
+            require(resolver.persistedUriPermissions.any { it.uri == folderUri && it.isReadPermission })
+            require(folderUri.authority == "com.android.externalstorage.documents")
+            val documentId = DocumentsContract.getTreeDocumentId(folderUri)
+            val volume = documentId.substringBefore(':')
+            val relative = documentId.substringAfter(':', "").trim('/')
+            require(volume.isNotBlank())
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                folderVolume = if (volume.equals("primary", true)) "external_primary" else volume.lowercase(java.util.Locale.ROOT)
+                folderPrefix = if (relative.isEmpty()) "" else "$relative/"
+            } else {
+                val root = if (volume.equals("primary", true)) {
+                    Environment.getExternalStorageDirectory().absolutePath
+                } else {
+                    appContext.getExternalFilesDirs(null).filterNotNull()
+                        .map { it.absolutePath.substringBefore("/Android/") }
+                        .firstOrNull { it.substringAfterLast('/').equals(volume, true) }
+                        ?: error("Storage volume unavailable")
+                }
+                folderPrefix = root.trimEnd('/') + "/" + if (relative.isEmpty()) "" else "$relative/"
+            }
+        }
 
         val sortOrder =
             "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC, " +
@@ -130,6 +156,18 @@ class MediaStoreScanner(context: Context) {
                 while (cursor.moveToNext()) {
 
                     currentCoroutineContext().ensureActive()
+
+                    if (folderUri != null) {
+                        val prefix = folderPrefix.orEmpty()
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            val volume = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.VOLUME_NAME))
+                            val relativePath = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.RELATIVE_PATH)).orEmpty()
+                            if (!volume.equals(folderVolume, ignoreCase = true) || !relativePath.startsWith(prefix)) continue
+                        } else {
+                            val path = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)).orEmpty()
+                            if (!path.startsWith(prefix)) continue
+                        }
+                    }
 
                     val audioId = cursor.getLong(idIndex)
 
@@ -222,9 +260,10 @@ class MediaStoreScanner(context: Context) {
     }.flowOn(Dispatchers.IO)
 
     fun refreshSongs(
-        batchSize: Int = DEFAULT_BATCH_SIZE
+        batchSize: Int = DEFAULT_BATCH_SIZE,
+        folderUri: Uri? = null
     ): Flow<List<Song>> {
-        return scanSongs(batchSize)
+        return scanSongs(batchSize, folderUri)
     }
 
     private fun normalizeMetadata(
