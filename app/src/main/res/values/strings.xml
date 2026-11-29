@@ -85,4 +85,20 @@
     <string name="favorite_add">အကြိုက်ဆုံးထဲ ထည့်မယ်</string>
     <string name="favorite_remove">အကြိုက်ဆုံးမှ ဖယ်မယ်</string>
     <string name="favorites_error">အကြိုက်ဆုံးစာရင်း ပြင်ဆင်ရာတွင် အမှား ဖြစ်ပါသည်။</string>
+    <string name="now_playing">အခု ဖွင့်နေတဲ့ သီချင်း</string>
+    <string name="queue_title">ဖွင့်မယ့် စာရင်း</string>
+    <string name="queue_add">ဖွင့်မယ့် စာရင်းထဲ ထည့်မယ်</string>
+    <string name="queue_clear">စာရင်း ရှင်းမယ်</string>
+    <string name="queue_empty">ဖွင့်မယ့် သီချင်း မရှိပါ။</string>
+    <string name="queue_clear_confirm">ဖွင့်မယ့် သီချင်း အားလုံးကို ဖယ်မလား။</string>
+    <string name="queue_up">အပေါ်ရွှေ့</string>
+    <string name="queue_down">အောက်ရွှေ့</string>
+    <string name="queue_remove">ဖယ်မယ်</string>
+    <string name="previous_song">အရင်ပုဒ်</string>
+    <string name="next_song">နောက်ပုဒ်</string>
+    <string name="shuffle_on">ကျပန်း ဖွင့်ထားသည်</string>
+    <string name="shuffle_off">ကျပန်း ပိတ်ထားသည်</string>
+    <string name="repeat_off">ပြန်ဖွင့်ခြင်း ပိတ်</string>
+    <string name="repeat_all">အားလုံး ပြန်ဖွင့်</string>
+    <string name="repeat_one">တစ်ပုဒ် ပြန်ဖွင့်</string>
 </resources>
