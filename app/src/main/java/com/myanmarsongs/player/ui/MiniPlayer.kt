@@ -39,12 +39,12 @@ fun MiniPlayer(
     val title = currentItem.mediaMetadata.title
         ?.toString()
         .orEmpty()
-        .ifEmpty { "အမည်မသိ သီချင်း" }
+        .ifEmpty { stringResource(R.string.unknown_title) }
 
     val artist = currentItem.mediaMetadata.artist
         ?.toString()
         .orEmpty()
-        .ifEmpty { "အမည်မသိ အဆိုတော်" }
+        .ifEmpty { stringResource(R.string.unknown_artist) }
 
     val progress = if (playbackState.durationMs > 0L) {
         (playbackState.positionMs.toFloat() /
