@@ -51,6 +51,7 @@ fun SongRow(
     onClick: () -> Unit
 ) {
     val addToPlaylist = LocalPlaylistAction.current
+    val addToQueue = LocalQueueAction.current
     val favoriteAction = LocalFavoriteAction.current
     val isFavorite = song.audioId in LocalFavoriteIds.current
     Row(
@@ -103,12 +104,13 @@ fun SongRow(
                 )
             }
         }
-        if (addToPlaylist != null) {
+        if (addToPlaylist != null || addToQueue != null) {
             var expanded by remember { mutableStateOf(false) }
             Box {
                 TextButton(onClick = { expanded = true }) { Text("⋮") }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.playlist_add_song)) }, onClick = { expanded = false; addToPlaylist(song) })
+                    if (addToPlaylist != null) DropdownMenuItem(text = { Text(stringResource(R.string.playlist_add_song)) }, onClick = { expanded = false; addToPlaylist(song) })
+                    if (addToQueue != null) DropdownMenuItem(text = { Text(stringResource(R.string.queue_add)) }, onClick = { expanded = false; addToQueue(song) })
                 }
             }
         }
