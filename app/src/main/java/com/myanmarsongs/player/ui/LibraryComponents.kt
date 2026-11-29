@@ -54,6 +54,7 @@ fun SongRow(
     val addToQueue = LocalQueueAction.current
     val favoriteAction = LocalFavoriteAction.current
     val isFavorite = song.audioId in LocalFavoriteIds.current
+    var expanded by remember(song.audioId) { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -105,7 +106,6 @@ fun SongRow(
             }
         }
         if (addToPlaylist != null || addToQueue != null) {
-            var expanded by remember { mutableStateOf(false) }
             Box {
                 TextButton(onClick = { expanded = true }) { Text("⋮") }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -172,4 +172,19 @@ fun formatDurationMillis(durationMillis: Long): String {
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
     return "%d:%02d".format(minutes, seconds)
+}
+
+@Composable
+fun LibraryStatus(state: MediaLibraryUiState, emptyMessage: Int = R.string.no_songs_found) {
+    when {
+        state.hasError -> Text(stringResource(R.string.scan_error), color = MaterialTheme.colorScheme.error)
+        state.isScanning -> {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text(stringResource(R.string.scanning_songs))
+            }
+        }
+        state.songs.isEmpty() -> Text(stringResource(R.string.no_songs_found))
+        else -> Text(stringResource(emptyMessage))
+    }
 }
