@@ -1,5 +1,6 @@
 package com.myanmarsongs.player.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,7 +28,8 @@ import com.myanmarsongs.player.player.PlaybackController
 @Composable
 fun MiniPlayer(
     playbackController: PlaybackController,
-    onPlayPauseClick: () -> Unit
+    onPlayPauseClick: () -> Unit,
+    onOpenNowPlaying: () -> Unit = {}
 ) {
     val playbackState by playbackController.uiState.collectAsState()
     val currentItem = playbackState.currentMediaItem
@@ -53,7 +55,7 @@ fun MiniPlayer(
     }
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenNowPlaying),
         color = MaterialTheme.colorScheme.surfaceVariant,
         tonalElevation = 4.dp
     ) {
