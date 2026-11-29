@@ -16,6 +16,8 @@ import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.List
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,7 +56,8 @@ private enum class LibraryDestination(
     SONGS(R.string.nav_all_songs, Icons.Filled.Home),
     ARTISTS(R.string.nav_artists, Icons.Filled.Person),
     ALBUMS(R.string.nav_albums, Icons.Filled.Album),
-    SEARCH(R.string.nav_search, Icons.Filled.Search)
+    SEARCH(R.string.nav_search, Icons.Filled.Search),
+    PLAYLISTS(R.string.nav_playlists, Icons.Filled.List)
 }
 
 @Composable
@@ -114,6 +117,9 @@ fun MyanmarSongsApp(
         }
     }
 
+    val playlists: PlaylistsViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    var pickerSong by remember { mutableStateOf<com.myanmarsongs.player.core.model.Song?>(null) }
+    CompositionLocalProvider(LocalPlaylistAction provides { song -> pickerSong = song }) {
     Scaffold(
         bottomBar = {
             Column {
@@ -191,6 +197,7 @@ fun MyanmarSongsApp(
                         viewModel = viewModel,
                         playbackController = playbackController
                     )
+                    LibraryDestination.PLAYLISTS -> PlaylistsScreen(uiState, playlists, playbackController)
                     LibraryDestination.SEARCH -> SearchScreen(
                         viewModel = viewModel,
                         playbackController = playbackController
@@ -198,6 +205,18 @@ fun MyanmarSongsApp(
                 }
             }
         }
+    }
+    val playlistError by playlists.error.collectAsStateWithLifecycle()
+    if (playlistError) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { playlists.error.value = false },
+            text = { Text(stringResource(R.string.playlist_error)) },
+            confirmButton = { Button(onClick = { playlists.error.value = false }) { Text(stringResource(R.string.playlist_cancel)) } }
+        )
+    }
+    pickerSong?.let { song ->
+        PlaylistPicker(playlists, song, onDismiss = { pickerSong = null })
+    }
     }
 }
 
