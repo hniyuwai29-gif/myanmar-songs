@@ -38,7 +38,7 @@
     <string name="refresh_songs">သီချင်း အသစ်ရှာမည်</string>
     <string name="empty_songs_title">သီချင်း မတွေ့သေးပါ</string>
     <string name="empty_songs_body">ဖုန်းထဲ သီချင်းဖိုင်များ ထည့်ပြီး ပြန်လည် ရှာဖွေပေးပါ။</string>
-    <string name="no_songs_found">သီချင်း မတွေ့သေးဘူး — ဖုန်းထဲ သီချင်းဖိုင် ထည့်ပါ။</string>
+    <string name="no_songs_found">သီချင်း မတွေ့သေးဘူး — ဖုန်းထဲ သီချင်း ဖိုင် ထည့်ပါ</string>
     <string name="no_songs">သီချင်းမတွေ့ပါ။</string>
     <string name="no_artists">အဆိုတော်မတွေ့ပါ။</string>
     <string name="no_albums">အယ်လ်ဘမ်မတွေ့ပါ။</string>
@@ -113,4 +113,9 @@
     <string name="about_app">အက်ပ် အကြောင်း</string>
     <string name="app_version">ဗားရှင်း %1$s</string>
     <string name="folder_error">ဖိုင်တွဲ ရွေးချယ်၍ မရပါ။ ဖုန်းထဲရှိ ဖိုင်တွဲကို ပြန်ရွေးပါ။</string>
+    <string name="loading_saved_lists">သိမ်းထားသော စာရင်းများ ဖတ်ရှုနေပါသည်။</string>
+    <string name="playlist_no_songs">ဤစာရင်းတွင် သီချင်း မရှိသေးပါ။</string>
+    <string name="player_error">သီချင်းဖွင့်ရာတွင် သို့မဟုတ် ချိတ်ဆက်ရာတွင် အမှား ဖြစ်ပါသည်။</string>
+    <string name="player_connecting">သီချင်းဖွင့်စက်နှင့် ချိတ်ဆက်နေပါသည်။</string>
+    <string name="player_buffering">သီချင်း ဖွင့်ရန် ပြင်ဆင်နေပါသည်။</string>
 </resources>
