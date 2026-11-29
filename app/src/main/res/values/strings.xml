@@ -5,7 +5,7 @@
     <string name="app_subtitle">ကိုယ်ပိုင် သီချင်း Player</string>
     <string name="app_description">သင်နှစ်သက်သော သီချင်းများကို တစ်နေရာတည်းမှာ နားဆင်ပါ။</string>
 
-    <string name="permission_title">သီချင်းဖိုင်များ ဖတ်ရှုခွင့် လိုအပ်ပါသည်</string>
+    <string name="permission_title">သီချင်းများကို ဝင်ရောက်ကြည့်ရှုရန် ခွင့်ပြုချက်လိုအပ်သည်</string>
     <string name="permission_body">ဖုန်းထဲရှိ သီချင်းဖိုင်များကို ရှာဖွေရန် အသံဖိုင်များ ဖတ်ရှုခွင့် ပေးရန် လိုအပ်ပါသည်။</string>
     <string name="permission_request_button">ခွင့်ပြုမည်</string>
     <string name="permission_denied_title">သီချင်းဖိုင်များ ဖတ်ရှုခွင့် မရသေးပါ</string>
@@ -14,23 +14,53 @@
     <string name="permission_empty_list">သီချင်းစာရင်း အလွတ်ဖြစ်နေပါသည်။</string>
     <string name="permission_explanation">ဖုန်းထဲရှိ သီချင်းဖိုင်များကို ရှာဖွေရန် အသံဖိုင်များ ဖတ်ရှုခွင့် ပေးရန် လိုအပ်ပါသည်။</string>
     <string name="permission_allow">ခွင့်ပြုမည်</string>
-    <string name="permission_open_settings">Settings သို့ သွားမည်</string>
+    <string name="permission_open_settings">ဆက်တင်များဖွင့်ရန်</string>
     <string name="permission_settings_guidance">ခွင့်ပြုချက် မရသေးပါက Settings → Apps → Myanmar Songs → Permissions သို့ သွားပြီး Music and audio သို့မဟုတ် Files and media ကို ခွင့်ပြုပေးပါ။</string>
+    <string name="permission_description">သင့်ဖုန်းပေါ်ရှိ သီချင်းများကို ရှာဖွေပြီး ဖွင့်နိုင်ရန် ခွင့်ပြုချက်လိုအပ်ပါသည်။</string>
+    <string name="permission_grant">ခွင့်ပြုရန်</string>
+
+    <string name="nav_all_songs">သီချင်းများ</string>
+    <string name="nav_artists">အဆိုတော်များ</string>
+    <string name="nav_albums">အယ်လ်ဘမ်များ</string>
+    <string name="nav_search">ရှာဖွေရန်</string>
+    <string name="all_songs_title">သီချင်းများ</string>
+    <string name="artists_title">အဆိုတော်များ</string>
+    <string name="albums_title">အယ်လ်ဘမ်များ</string>
+    <string name="search_title">ရှာဖွေရန်</string>
+    <string name="sort_title">အမည်</string>
+    <string name="sort_newest">အသစ်ဆုံး</string>
+    <string name="scanning">စကင်ဖတ်နေသည်…</string>
+    <string name="scanning_songs">သီချင်းဖိုင်များ ရှာဖွေနေပါသည်။</string>
+    <string name="loading_songs">သီချင်းဖိုင်များ ရှာဖွေနေပါသည်။</string>
 
     <string name="all_songs">သီချင်း အားလုံး</string>
     <string name="song_count">သီချင်း %1$d ပုဒ်</string>
     <string name="refresh_songs">သီချင်း အသစ်ရှာမည်</string>
-    <string name="loading_songs">သီချင်းဖိုင်များ ရှာဖွေနေပါသည်။</string>
-    <string name="scanning_songs">သီချင်းဖိုင်များ ရှာဖွေနေပါသည်။</string>
     <string name="empty_songs_title">သီချင်း မတွေ့သေးပါ</string>
     <string name="empty_songs_body">ဖုန်းထဲ သီချင်းဖိုင်များ ထည့်ပြီး ပြန်လည် ရှာဖွေပေးပါ။</string>
     <string name="no_songs_found">သီချင်း မတွေ့သေးဘူး — ဖုန်းထဲ သီချင်းဖိုင် ထည့်ပါ။</string>
+    <string name="no_songs">သီချင်းမတွေ့ပါ။</string>
+    <string name="no_artists">အဆိုတော်မတွေ့ပါ။</string>
+    <string name="no_albums">အယ်လ်ဘမ်မတွေ့ပါ။</string>
+    <string name="album_by">%1$s</string>
+    <string name="play_all">အားလုံးဖွင့်ရန်</string>
+    <string name="back">နောက်သို့</string>
+
+    <string name="search_hint">သီချင်း၊ အဆိုတော် သို့မဟုတ် အယ်လ်ဘမ်ရှာပါ</string>
+    <string name="search_empty_hint">ရှာဖွေရန် စာသားရိုက်ထည့်ပါ။</string>
+    <string name="search_no_results">ရှာဖွေမှုနှင့် ကိုက်ညီသော ရလဒ်မတွေ့ပါ။</string>
+    <string name="search_songs">သီချင်းများ</string>
+    <string name="search_artists">အဆိုတော်များ</string>
+    <string name="search_albums">အယ်လ်ဘမ်များ</string>
+
+    <string name="play">ဖွင့်ရန်</string>
+    <string name="pause">ရပ်ရန်</string>
 
     <string name="unknown_artist">အမည်မသိ အဆိုတော်</string>
     <string name="unknown_title">အမည်မသိ သီချင်း</string>
     <string name="unknown_album">အမည်မသိ အယ်လ်ဘမ်</string>
 
-    <string name="scan_error">သီချင်းဖိုင်များ ရှာဖွေရာတွင် အမှားတစ်ခု ဖြစ်ပွားခဲ့ပါသည်။ ထပ်မံ ကြိုးစားပေးပါ။</string>
-    <string name="retry">ထပ်မံ ကြိုးစားမည်</string>
+    <string name="scan_error">စကင်ဖတ်ရာတွင် အမှားဖြစ်သွားသည်။</string>
+    <string name="retry">ထပ်ကြိုးစားရန်</string>
 
 </resources>
