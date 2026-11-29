@@ -89,6 +89,10 @@ fun MyanmarSongsApp(
         playerScreen = if (playerScreen == 2) 1 else 0
     }
 
+    LaunchedEffect(viewModel, playbackController, uiState.scanCompleted) {
+        if (uiState.scanCompleted) viewModel.resumeLastPlayed(playbackController)
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -204,11 +208,13 @@ fun MyanmarSongsApp(
             } else {
                 when (playerScreen) {
                     1 -> NowPlayingScreen(playbackController, onBack = { playerScreen = 0 }, onQueue = { playerScreen = 2 })
+                    3 -> SettingsScreen(viewModel, onBack = { playerScreen = 0 })
                     2 -> QueueScreen(playbackController, uiState.songs, onBack = { playerScreen = 1 })
                     else -> when (currentDestination) {
                     LibraryDestination.SONGS -> AllSongsScreen(
                         viewModel = viewModel,
-                        playbackController = playbackController
+                        playbackController = playbackController,
+                        onSettings = { playerScreen = 3 }
                     )
                     LibraryDestination.ARTISTS -> ArtistsScreen(
                         viewModel = viewModel,
