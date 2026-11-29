@@ -207,9 +207,9 @@ fun MyanmarSongsApp(
                 )
             } else {
                 when (playerScreen) {
-                    1 -> NowPlayingScreen(playbackController, onBack = { playerScreen = 0 }, onQueue = { playerScreen = 2 })
+                    1 -> NowPlayingScreen(playbackController, onBack = { playerScreen = 0 }, onQueue = { playerScreen = 2 }, libraryState = uiState)
                     3 -> SettingsScreen(viewModel, onBack = { playerScreen = 0 })
-                    2 -> QueueScreen(playbackController, uiState.songs, onBack = { playerScreen = 1 })
+                    2 -> QueueScreen(playbackController, uiState.songs, onBack = { playerScreen = 1 }, libraryState = uiState)
                     else -> when (currentDestination) {
                     LibraryDestination.SONGS -> AllSongsScreen(
                         viewModel = viewModel,
