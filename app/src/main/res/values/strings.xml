@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Myanmar Songs</string>
+
+    <string name="app_subtitle">ကိုယ်ပိုင် သီချင်း Player</string>
+
+    <string name="app_description">သင်နှစ်သက်သော သီချင်းများကို တစ်နေရာတည်းမှာ နားဆင်ပါ။</string>
+
+</resources>
