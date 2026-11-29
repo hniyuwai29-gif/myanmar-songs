@@ -78,4 +78,11 @@
     <string name="playlist_add_song">Playlist ထဲ ထည့်မယ်</string>
     <string name="playlist_remove">စာရင်းမှ ဖယ်မယ်</string>
     <string name="playlist_error">စာရင်း ပြင်ဆင်ရာတွင် အမှားဖြစ်ပါသည်။</string>
+    <string name="nav_favorites">အကြိုက်ဆုံး</string>
+    <string name="recently_played">မကြာသေး ဖွင့်ခဲ့တဲ့ သီချင်း</string>
+    <string name="favorites_empty">အကြိုက်ဆုံး သီချင်း မရှိသေးပါ။</string>
+    <string name="recent_empty">ဖွင့်ခဲ့သော သီချင်း မရှိသေးပါ။</string>
+    <string name="favorite_add">အကြိုက်ဆုံးထဲ ထည့်မယ်</string>
+    <string name="favorite_remove">အကြိုက်ဆုံးမှ ဖယ်မယ်</string>
+    <string name="favorites_error">အကြိုက်ဆုံးစာရင်း ပြင်ဆင်ရာတွင် အမှား ဖြစ်ပါသည်။</string>
 </resources>
