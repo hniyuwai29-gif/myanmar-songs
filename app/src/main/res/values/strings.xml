@@ -101,4 +101,16 @@
     <string name="repeat_off">ပြန်ဖွင့်ခြင်း ပိတ်</string>
     <string name="repeat_all">အားလုံး ပြန်ဖွင့်</string>
     <string name="repeat_one">တစ်ပုဒ် ပြန်ဖွင့်</string>
+    <string name="settings_title">ဆက်တင်များ</string>
+    <string name="settings_refresh">သီချင်း အသစ် ရှာမယ်</string>
+    <string name="scan_scope">သီချင်း ရှာဖွေမည့် နေရာ</string>
+    <string name="scope_whole_phone">ဖုန်းတစ်ခုလုံး</string>
+    <string name="scope_folder">ဖိုင်တွဲ သီးသန့်</string>
+    <string name="choose_folder">ဖိုင်တွဲ ရွေးမယ်</string>
+    <string name="folder_guidance">ဖုန်း သို့မဟုတ် SD ကတ်ရှိ ဖိုင်တွဲကို ရွေးပါ။ အွန်လိုင်း ဖိုင်တွဲများ မပါဝင်ပါ။</string>
+    <string name="resume_last_song">နောက်ဆုံး သီချင်း ဆက်ဖွင့်ခြင်း</string>
+    <string name="resume_last_description">အက်ပ် ပြန်ဖွင့်ချိန်တွင် နောက်ဆုံး ဖွင့်ခဲ့သော သီချင်း ရှိပါက အစမှ ပြန်ဖွင့်မည်။</string>
+    <string name="about_app">အက်ပ် အကြောင်း</string>
+    <string name="app_version">ဗားရှင်း %1$s</string>
+    <string name="folder_error">ဖိုင်တွဲ ရွေးချယ်၍ မရပါ။ ဖုန်းထဲရှိ ဖိုင်တွဲကို ပြန်ရွေးပါ။</string>
 </resources>
