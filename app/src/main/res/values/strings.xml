@@ -63,4 +63,19 @@
     <string name="scan_error">စကင်ဖတ်ရာတွင် အမှားဖြစ်သွားသည်။</string>
     <string name="retry">ထပ်ကြိုးစားရန်</string>
 
+    <string name="nav_playlists">သီချင်းစာရင်း</string>
+    <string name="playlist_create">စာရင်းအသစ် ဖန်တီးမယ်</string>
+    <string name="playlist_custom">ကိုယ်ပိုင် စာရင်းများ</string>
+    <string name="playlist_empty">ကိုယ်ပိုင် စာရင်း မရှိသေးပါ။</string>
+    <string name="playlist_open">ဖွင့်မယ်</string>
+    <string name="playlist_rename">နာမည်ပြောင်းမယ်</string>
+    <string name="playlist_delete">ဖျက်မယ်</string>
+    <string name="playlist_delete_confirm">%1$s စာရင်းကို ဖျက်မလား။</string>
+    <string name="playlist_auto">အဆိုတော် playlist</string>
+    <string name="playlist_name">စာရင်းအမည်</string>
+    <string name="playlist_save">သိမ်းမယ်</string>
+    <string name="playlist_cancel">မလုပ်တော့ပါ</string>
+    <string name="playlist_add_song">Playlist ထဲ ထည့်မယ်</string>
+    <string name="playlist_remove">စာရင်းမှ ဖယ်မယ်</string>
+    <string name="playlist_error">စာရင်း ပြင်ဆင်ရာတွင် အမှားဖြစ်ပါသည်။</string>
 </resources>
