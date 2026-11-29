@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -57,7 +58,8 @@ private enum class LibraryDestination(
     ARTISTS(R.string.nav_artists, Icons.Filled.Person),
     ALBUMS(R.string.nav_albums, Icons.Filled.Album),
     SEARCH(R.string.nav_search, Icons.Filled.Search),
-    PLAYLISTS(R.string.nav_playlists, Icons.Filled.List)
+    PLAYLISTS(R.string.nav_playlists, Icons.Filled.List),
+    FAVORITES(R.string.nav_favorites, Icons.Filled.Favorite)
 }
 
 @Composable
@@ -77,8 +79,8 @@ fun MyanmarSongsApp(
         mutableStateOf(false)
     }
 
-    val playbackController = remember {
-        PlaybackController(context.applicationContext)
+    val playbackController = remember(context.applicationContext) {
+        PlaybackHistory.getController(context.applicationContext)
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -88,7 +90,7 @@ fun MyanmarSongsApp(
     }
 
     LaunchedEffect(Unit) {
-        playbackController.connect()
+        PlaybackHistory.onUiOpened()
 
         if (
             !MediaStoreScanner.hasPermission(context) &&
@@ -113,13 +115,21 @@ fun MyanmarSongsApp(
 
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            playbackController.release()
+            PlaybackHistory.onUiClosed()
         }
     }
 
     val playlists: PlaylistsViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     var pickerSong by remember { mutableStateOf<com.myanmarsongs.player.core.model.Song?>(null) }
-    CompositionLocalProvider(LocalPlaylistAction provides { song -> pickerSong = song }) {
+    val favorites: FavoritesViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    val favoriteEntries by favorites.favorites.collectAsStateWithLifecycle()
+    val favoriteIds = remember(favoriteEntries) { favoriteEntries.map { it.audioId }.toSet() }
+    val favoriteError by favorites.error.collectAsStateWithLifecycle()
+    CompositionLocalProvider(
+        LocalPlaylistAction provides { song -> pickerSong = song },
+        LocalFavoriteIds provides favoriteIds,
+        LocalFavoriteAction provides favorites::toggle
+    ) {
     Scaffold(
         bottomBar = {
             Column {
@@ -197,6 +207,7 @@ fun MyanmarSongsApp(
                         viewModel = viewModel,
                         playbackController = playbackController
                     )
+                    LibraryDestination.FAVORITES -> FavoritesScreen(uiState, favorites, playbackController)
                     LibraryDestination.PLAYLISTS -> PlaylistsScreen(uiState, playlists, playbackController)
                     LibraryDestination.SEARCH -> SearchScreen(
                         viewModel = viewModel,
@@ -212,6 +223,13 @@ fun MyanmarSongsApp(
             onDismissRequest = { playlists.error.value = false },
             text = { Text(stringResource(R.string.playlist_error)) },
             confirmButton = { Button(onClick = { playlists.error.value = false }) { Text(stringResource(R.string.playlist_cancel)) } }
+        )
+    }
+    if (favoriteError) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { favorites.error.value = false },
+            text = { Text(stringResource(R.string.favorites_error)) },
+            confirmButton = { Button(onClick = { favorites.error.value = false }) { Text(stringResource(R.string.playlist_cancel)) } }
         )
     }
     pickerSong?.let { song ->
