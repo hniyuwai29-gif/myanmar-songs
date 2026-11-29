@@ -40,7 +40,7 @@ fun SettingsScreen(viewModel: MediaLibraryViewModel, onBack: () -> Unit) {
         Button(onClick = viewModel::refreshSongs, enabled = !state.isScanning) {
             Text(stringResource(R.string.settings_refresh))
         }
-        if (state.isScanning) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (state.isScanning || state.hasError || state.songs.isEmpty()) LibraryStatus(state)
         HorizontalDivider()
         Text(stringResource(R.string.scan_scope), style = MaterialTheme.typography.titleMedium)
         Row {
@@ -57,7 +57,6 @@ fun SettingsScreen(viewModel: MediaLibraryViewModel, onBack: () -> Unit) {
         }
         OutlinedButton(onClick = { picker.launch(null) }) { Text(stringResource(R.string.choose_folder)) }
         Text(stringResource(R.string.folder_guidance), style = MaterialTheme.typography.bodyMedium)
-        if (state.hasError) Text(stringResource(R.string.scan_error), color = MaterialTheme.colorScheme.error)
         HorizontalDivider()
         Text(stringResource(R.string.resume_last_song), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.resume_last_description))
