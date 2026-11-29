@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -30,7 +34,8 @@ import com.myanmarsongs.player.player.PlaybackController
 @Composable
 fun AllSongsScreen(
     viewModel: MediaLibraryViewModel,
-    playbackController: PlaybackController
+    playbackController: PlaybackController,
+    onSettings: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -39,11 +44,16 @@ fun AllSongsScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp)
     ) {
-        Text(
-            text = stringResource(R.string.all_songs_title),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
-        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.all_songs_title),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f).padding(top = 16.dp, bottom = 8.dp)
+            )
+            IconButton(onClick = onSettings) {
+                Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings_title))
+            }
+        }
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
