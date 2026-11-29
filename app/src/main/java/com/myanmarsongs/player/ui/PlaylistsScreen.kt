@@ -26,6 +26,8 @@ fun PlaylistsScreen(
     playback: PlaybackController
 ) {
     val custom by model.custom.collectAsStateWithLifecycle()
+    val loading by model.loading.collectAsStateWithLifecycle()
+    val error by model.error.collectAsStateWithLifecycle()
     var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
     var artist by rememberSaveable { mutableStateOf<String?>(null) }
     var create by rememberSaveable { mutableStateOf(false) }
@@ -38,22 +40,26 @@ fun PlaylistsScreen(
         artist = null
     }
     Column(Modifier.fillMaxSize().padding(12.dp)) {
+        if (library.isScanning || library.hasError || library.songs.isEmpty()) LibraryStatus(library)
+        if (loading) Text(stringResource(R.string.loading_saved_lists))
+        if (error) Text(stringResource(R.string.playlist_error), color = MaterialTheme.colorScheme.error)
         if (selected != null) {
             val flow = remember(selected.playlistId) { model.songs(selected.playlistId) }
-            val entries by flow.collectAsStateWithLifecycle(initialValue = emptyList())
+            val entries by flow.collectAsStateWithLifecycle(initialValue = null as List<com.myanmarsongs.player.core.data.local.entity.PlaylistSongEntity>?)
             val byId = remember(library.songs) { library.songs.associateBy { it.audioId } }
-            val songs = entries.mapNotNull { byId[it.audioId] }
-            PlaylistDetail(selected.name, songs, playback, { selectedId = null }) {
+            val songs = entries.orEmpty().mapNotNull { byId[it.audioId] }
+            if (entries == null) Text(stringResource(R.string.loading_saved_lists))
+            PlaylistDetail(selected.name, songs, playback, { selectedId = null }, showEmpty = entries != null && !library.isScanning && !library.hasError && library.songs.isNotEmpty()) {
                 model.remove(selected.playlistId, it.audioId)
             }
         } else if (selectedArtist != null) {
-            PlaylistDetail(selectedArtist, library.artistGroups[selectedArtist].orEmpty(), playback, { artist = null })
+            PlaylistDetail(selectedArtist, library.artistGroups[selectedArtist].orEmpty(), playback, { artist = null }, showEmpty = !library.isScanning && !library.hasError && library.songs.isNotEmpty())
         } else {
             Text(stringResource(R.string.nav_playlists), style = MaterialTheme.typography.titleLarge)
             Button(onClick = { create = true }) { Text(stringResource(R.string.playlist_create)) }
             LazyColumn(Modifier.weight(1f)) {
-                item { Text(stringResource(R.string.playlist_custom), style = MaterialTheme.typography.titleMedium) }
-                if (custom.isEmpty()) item { Text(stringResource(R.string.playlist_empty)) }
+                item(key = "custom_header") { Text(stringResource(R.string.playlist_custom), style = MaterialTheme.typography.titleMedium) }
+                if (custom.isEmpty() && !loading) item(key = "custom_empty") { Text(stringResource(R.string.playlist_empty)) }
                 items(custom, key = { it.playlistId }) { playlist ->
                     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                         Text(playlist.name, Modifier.fillMaxWidth().clickable { selectedId = playlist.playlistId }.padding(8.dp))
@@ -65,7 +71,7 @@ fun PlaylistsScreen(
                     }
                     HorizontalDivider()
                 }
-                item { Text(stringResource(R.string.playlist_auto), style = MaterialTheme.typography.titleMedium) }
+                item(key = "artist_header") { Text(stringResource(R.string.playlist_auto), style = MaterialTheme.typography.titleMedium) }
                 items(library.artistGroups.entries.toList(), key = { "artist:" + it.key }) { entry ->
                     Column(Modifier.fillMaxWidth().clickable { artist = entry.key }.padding(12.dp)) {
                         Text(entry.key)
@@ -91,13 +97,13 @@ fun PlaylistsScreen(
 }
 
 @Composable
-private fun PlaylistDetail(name: String, songs: List<Song>, playback: PlaybackController, back: () -> Unit, remove: ((Song) -> Unit)? = null) {
+private fun PlaylistDetail(name: String, songs: List<Song>, playback: PlaybackController, back: () -> Unit, showEmpty: Boolean = true, remove: ((Song) -> Unit)? = null) {
     Column(Modifier.fillMaxSize()) {
         TextButton(onClick = back) { Text(stringResource(R.string.back)) }
         Text(name, style = MaterialTheme.typography.titleLarge)
         Text(stringResource(R.string.song_count, songs.size))
         Button(onClick = { playback.playSongs(songs, 0) }, enabled = songs.isNotEmpty()) { Text(stringResource(R.string.play_all)) }
-        if (songs.isEmpty()) Text(stringResource(R.string.no_songs))
+        if (songs.isEmpty() && showEmpty) Text(stringResource(R.string.playlist_no_songs))
         LazyColumn(Modifier.weight(1f)) {
             itemsIndexed(songs, key = { _, song -> song.audioId }) { index, song ->
                 SongRow(song, onClick = { playback.playSongs(songs, index) })
@@ -121,10 +127,12 @@ private fun NameDialog(initial: String, dismiss: () -> Unit, save: (String) -> U
 @Composable
 fun PlaylistPicker(model: PlaylistsViewModel, song: Song, onDismiss: () -> Unit) {
     val custom by model.custom.collectAsStateWithLifecycle()
+    val loading by model.loading.collectAsStateWithLifecycle()
     AlertDialog(onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.playlist_add_song)) },
         text = {
-            if (custom.isEmpty()) Text(stringResource(R.string.playlist_empty))
+            if (loading) Text(stringResource(R.string.loading_saved_lists))
+            else if (custom.isEmpty()) Text(stringResource(R.string.playlist_empty))
             else LazyColumn(Modifier.heightIn(max = 320.dp)) {
                 items(custom, key = { it.playlistId }) { item ->
                     Text(item.name, Modifier.fillMaxWidth().clickable { model.add(item.playlistId, song.audioId); onDismiss() }.padding(16.dp))
