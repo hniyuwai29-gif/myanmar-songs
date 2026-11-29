@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenu
@@ -48,6 +51,8 @@ fun SongRow(
     onClick: () -> Unit
 ) {
     val addToPlaylist = LocalPlaylistAction.current
+    val favoriteAction = LocalFavoriteAction.current
+    val isFavorite = song.audioId in LocalFavoriteIds.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -89,6 +94,15 @@ fun SongRow(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        if (favoriteAction != null) {
+            IconButton(onClick = { favoriteAction(song.audioId) }) {
+                Icon(
+                    imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    contentDescription = stringResource(if (isFavorite) R.string.favorite_remove else R.string.favorite_add),
+                    tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
         if (addToPlaylist != null) {
             var expanded by remember { mutableStateOf(false) }
             Box {
