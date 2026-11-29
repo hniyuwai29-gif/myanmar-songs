@@ -16,12 +16,20 @@ import com.myanmarsongs.player.player.PlaybackController
 val LocalQueueAction = staticCompositionLocalOf<((Song) -> Unit)?> { null }
 
 @Composable
-fun QueueScreen(playback: PlaybackController, library: List<Song>, onBack: () -> Unit) {
+fun QueueScreen(playback: PlaybackController, library: List<Song>, onBack: () -> Unit, libraryState: MediaLibraryUiState? = null) {
     val state by playback.uiState.collectAsStateWithLifecycle()
     val byId = remember(library) { library.associateBy { it.audioId } }
     val visible = remember(state.queue, byId) {
         state.queue.mapIndexedNotNull { index, item ->
             item.mediaId.toLongOrNull()?.let { byId[it] }?.let { index to it }
+        }
+    }
+    val keys = remember(state.queue) {
+        val occurrences = mutableMapOf<String, Int>()
+        state.queue.map { item ->
+            val count = occurrences.getOrDefault(item.mediaId, 0)
+            occurrences[item.mediaId] = count + 1
+            "${item.mediaId}:$count"
         }
     }
     var confirmClear by remember { mutableStateOf(false) }
@@ -31,9 +39,12 @@ fun QueueScreen(playback: PlaybackController, library: List<Song>, onBack: () ->
             TextButton(onClick = { confirmClear = true }, enabled = state.queue.isNotEmpty()) { Text(stringResource(R.string.queue_clear)) }
         }
         Text(stringResource(R.string.queue_title), style = MaterialTheme.typography.headlineSmall)
-        if (visible.isEmpty()) Text(stringResource(R.string.queue_empty))
+        if (state.errorMessage != null) Text(stringResource(R.string.player_error), color = MaterialTheme.colorScheme.error)
+        else if (!state.isConnected) Text(stringResource(R.string.player_connecting))
+        if (libraryState != null && (libraryState.isScanning || libraryState.hasError || libraryState.songs.isEmpty())) LibraryStatus(libraryState)
+        else if (visible.isEmpty() && state.isConnected && state.errorMessage == null) Text(stringResource(R.string.queue_empty))
         LazyColumn(Modifier.weight(1f)) {
-            itemsIndexed(visible) { visibleIndex, entry ->
+            itemsIndexed(visible, key = { _, entry -> keys[entry.first] }) { visibleIndex, entry ->
                 val (queueIndex, song) = entry
                 if (queueIndex == state.currentIndex) {
                     Text(stringResource(R.string.now_playing), color = MaterialTheme.colorScheme.primary)
