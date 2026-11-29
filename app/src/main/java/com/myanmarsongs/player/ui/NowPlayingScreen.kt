@@ -19,8 +19,9 @@ import com.myanmarsongs.player.player.RepeatMode
 import kotlinx.coroutines.delay
 
 @Composable
-fun NowPlayingScreen(playback: PlaybackController, onBack: () -> Unit, onQueue: () -> Unit, libraryState: MediaLibraryUiState? = null) {
+internal fun NowPlayingScreen(playback: PlaybackController, lyricsModel: LyricsViewModel, onBack: () -> Unit, onQueue: () -> Unit, libraryState: MediaLibraryUiState? = null) {
     val state by playback.uiState.collectAsStateWithLifecycle()
+    val lyrics by lyricsModel.state.collectAsStateWithLifecycle()
     val metadata = state.currentMediaItem?.mediaMetadata
     val audioId = state.currentAudioId
     val favorite = audioId != null && audioId in LocalFavoriteIds.current
@@ -56,6 +57,7 @@ fun NowPlayingScreen(playback: PlaybackController, onBack: () -> Unit, onQueue: 
             Text(metadata.title?.toString() ?: stringResource(R.string.unknown_title), style = MaterialTheme.typography.headlineSmall)
             Text(metadata.artist?.toString() ?: stringResource(R.string.unknown_artist))
             Text(metadata.albumTitle?.toString() ?: stringResource(R.string.unknown_album))
+            LyricsPanel(lyrics, audioId, state.positionMs)
             if (audioId != null && toggleFavorite != null) {
                 IconButton(onClick = { toggleFavorite(audioId) }) {
                     Icon(

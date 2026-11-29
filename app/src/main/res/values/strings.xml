@@ -118,4 +118,7 @@
     <string name="player_error">သီချင်းဖွင့်ရာတွင် သို့မဟုတ် ချိတ်ဆက်ရာတွင် အမှား ဖြစ်ပါသည်။</string>
     <string name="player_connecting">သီချင်းဖွင့်စက်နှင့် ချိတ်ဆက်နေပါသည်။</string>
     <string name="player_buffering">သီချင်း ဖွင့်ရန် ပြင်ဆင်နေပါသည်။</string>
+    <string name="lyrics_heading">သီချင်းစာသား</string>
+    <string name="lyrics_loading">သီချင်းစာသား ရှာနေသည်…</string>
+    <string name="lyrics_missing">ဒီသီချင်းမှာ စာသား မတွေ့ဘူး</string>
 </resources>

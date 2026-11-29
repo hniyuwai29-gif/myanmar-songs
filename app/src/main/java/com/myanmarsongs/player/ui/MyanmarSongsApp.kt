@@ -84,6 +84,8 @@ fun MyanmarSongsApp(
         PlaybackHistory.getController(context.applicationContext)
     }
 
+    val lyricsModel: LyricsViewModel = viewModel()
+
     var playerScreen by rememberSaveable { mutableStateOf(0) }
     BackHandler(enabled = playerScreen != 0) {
         playerScreen = if (playerScreen == 2) 1 else 0
@@ -207,7 +209,7 @@ fun MyanmarSongsApp(
                 )
             } else {
                 when (playerScreen) {
-                    1 -> NowPlayingScreen(playbackController, onBack = { playerScreen = 0 }, onQueue = { playerScreen = 2 }, libraryState = uiState)
+                    1 -> NowPlayingScreen(playbackController, lyricsModel, onBack = { playerScreen = 0 }, onQueue = { playerScreen = 2 }, libraryState = uiState)
                     3 -> SettingsScreen(viewModel, onBack = { playerScreen = 0 })
                     2 -> QueueScreen(playbackController, uiState.songs, onBack = { playerScreen = 1 }, libraryState = uiState)
                     else -> when (currentDestination) {

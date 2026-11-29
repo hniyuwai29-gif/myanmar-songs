@@ -1,6 +1,8 @@
 package com.myanmarsongs.player.core.data.local
 
 import android.content.Context
+import com.myanmarsongs.player.core.data.local.dao.LyricsDao
+import com.myanmarsongs.player.core.data.local.entity.LyricsEntity
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -21,9 +23,10 @@ import com.myanmarsongs.player.core.data.local.entity.SettingEntity
         PlaylistSongEntity::class,
         FavoriteEntity::class,
         RecentlyPlayedEntity::class,
-        SettingEntity::class
+        SettingEntity::class,
+        LyricsEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -35,6 +38,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun favoriteDao(): FavoriteDao
 
     abstract fun recentlyPlayedDao(): RecentlyPlayedDao
+
+    abstract fun lyricsDao(): LyricsDao
 
     abstract fun settingsDao(): SettingsDao
 
@@ -51,7 +56,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     DATABASE_NAME
-                ).build()
+                ).fallbackToDestructiveMigration(dropAllTables = true).build()
 
                 INSTANCE = instance
 
