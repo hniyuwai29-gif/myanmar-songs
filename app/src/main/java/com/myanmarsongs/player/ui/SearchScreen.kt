@@ -51,6 +51,12 @@ fun SearchScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        if (uiState.hasError || uiState.isScanning || uiState.songs.isEmpty()) {
+            LibraryStatus(uiState)
+        }
+        if (uiState.songs.isEmpty()) {
+            return@Column
+        }
         if (uiState.searchQuery.isBlank()) {
             Text(
                 text = stringResource(R.string.search_empty_hint),
@@ -61,7 +67,7 @@ fun SearchScreen(
             val results = uiState.searchResults
 
             if (results.songs.isEmpty() && results.artists.isEmpty() && results.albums.isEmpty()) {
-                Text(
+                if (!uiState.isScanning && !uiState.hasError) Text(
                     text = stringResource(R.string.search_no_results),
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -70,14 +76,14 @@ fun SearchScreen(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     if (results.songs.isNotEmpty()) {
-                        item {
+                        item(key = "header:1") {
                             Text(
                                 text = stringResource(R.string.search_songs),
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.padding(vertical = 8.dp)
                             )
                         }
-                        itemsIndexed(results.songs) { index, song ->
+                        itemsIndexed(results.songs, key = { _, song -> "song:" + song.audioId }) { index, song ->
                             SongRow(
                                 song = song,
                                 onClick = {
@@ -89,14 +95,14 @@ fun SearchScreen(
                     }
 
                     if (results.artists.isNotEmpty()) {
-                        item {
+                        item(key = "header:2") {
                             Text(
                                 text = stringResource(R.string.search_artists),
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.padding(vertical = 8.dp)
                             )
                         }
-                        items(results.artists) { artist ->
+                        items(results.artists, key = { "artist:" + it }) { artist ->
                             Text(
                                 text = artist,
                                 style = MaterialTheme.typography.bodyLarge,
@@ -106,14 +112,14 @@ fun SearchScreen(
                     }
 
                     if (results.albums.isNotEmpty()) {
-                        item {
+                        item(key = "header:3") {
                             Text(
                                 text = stringResource(R.string.search_albums),
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.padding(vertical = 8.dp)
                             )
                         }
-                        items(results.albums) { album ->
+                        items(results.albums, key = { "album:" + it }) { album ->
                             Text(
                                 text = album,
                                 style = MaterialTheme.typography.bodyLarge,
