@@ -34,19 +34,24 @@ fun FavoritesScreen(
     val favoriteSongs = remember(favorites, byId) { favorites.mapNotNull { byId[it.audioId] } }
     val recentSongs = remember(recent, byId) { recent.mapNotNull { byId[it.audioId] } }
 
+    val loading by model.loading.collectAsStateWithLifecycle()
+    val error by model.error.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().padding(16.dp)) {
+        if (library.isScanning || library.hasError || library.songs.isEmpty()) LibraryStatus(library)
+        if (loading) Text(stringResource(R.string.loading_saved_lists))
+        if (error) Text(stringResource(R.string.favorites_error), color = MaterialTheme.colorScheme.error)
         LazyColumn(Modifier.weight(1f)) {
-            item {
+            item(key = "header:1") {
                 Text(stringResource(R.string.nav_favorites), style = MaterialTheme.typography.titleLarge)
-                if (favoriteSongs.isEmpty()) Text(stringResource(R.string.favorites_empty))
+                if (favoriteSongs.isEmpty() && !loading && !library.isScanning && !library.hasError && library.songs.isNotEmpty()) Text(stringResource(R.string.favorites_empty))
             }
             itemsIndexed(favoriteSongs, key = { _, song -> "favorite:" + song.audioId }) { index, song ->
                 SongRow(song, onClick = { playback.playSongs(favoriteSongs, index) })
                 HorizontalDivider()
             }
-            item {
+            item(key = "header:2") {
                 Text(stringResource(R.string.recently_played), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 20.dp))
-                if (recentSongs.isEmpty()) Text(stringResource(R.string.recent_empty))
+                if (recentSongs.isEmpty() && !loading && !library.isScanning && !library.hasError && library.songs.isNotEmpty()) Text(stringResource(R.string.recent_empty))
             }
             itemsIndexed(recentSongs, key = { _, song -> "recent:" + song.audioId }) { index, song ->
                 SongRow(song, onClick = { playback.playSongs(recentSongs, index) })
