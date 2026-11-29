@@ -9,6 +9,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 class PlaylistsViewModel(application: Application) : AndroidViewModel(application) {
@@ -16,11 +18,15 @@ class PlaylistsViewModel(application: Application) : AndroidViewModel(applicatio
     private val playlists = database.playlistDao()
     private val entries = database.playlistSongDao()
 
-    val custom = playlists.observeAllPlaylists()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val error = MutableStateFlow(false)
-
+    val loading = MutableStateFlow(true)
+    val custom = playlists.observeAllPlaylists()
+        .onEach { loading.value = false }
+        .catch { if (it is CancellationException) throw it; loading.value = false; error.value = true }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+ 
     fun songs(id: Long) = entries.observePlaylistSongs(id)
+        .catch { if (it is CancellationException) throw it; error.value = true; emit(emptyList()) }
 
     private fun write(action: suspend () -> Unit) {
         viewModelScope.launch {
