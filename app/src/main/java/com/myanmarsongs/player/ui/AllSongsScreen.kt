@@ -72,6 +72,7 @@ fun AllSongsScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        if (uiState.songs.isNotEmpty() && (uiState.isScanning || uiState.hasError)) LibraryStatus(uiState)
         when {
             uiState.isScanning && uiState.songs.isEmpty() -> {
                 Box(
@@ -109,7 +110,7 @@ fun AllSongsScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = stringResource(R.string.no_songs),
+                        text = stringResource(R.string.no_songs_found),
                         textAlign = TextAlign.Center
                     )
                 }
@@ -118,7 +119,7 @@ fun AllSongsScreen(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    itemsIndexed(uiState.sortedSongs) { index, song ->
+                    itemsIndexed(uiState.sortedSongs, key = { _, song -> song.audioId }) { index, song ->
                         SongRow(
                             song = song,
                             onClick = {
