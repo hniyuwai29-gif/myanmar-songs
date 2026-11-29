@@ -19,7 +19,7 @@ import com.myanmarsongs.player.player.RepeatMode
 import kotlinx.coroutines.delay
 
 @Composable
-fun NowPlayingScreen(playback: PlaybackController, onBack: () -> Unit, onQueue: () -> Unit) {
+fun NowPlayingScreen(playback: PlaybackController, onBack: () -> Unit, onQueue: () -> Unit, libraryState: MediaLibraryUiState? = null) {
     val state by playback.uiState.collectAsStateWithLifecycle()
     val metadata = state.currentMediaItem?.mediaMetadata
     val audioId = state.currentAudioId
@@ -45,8 +45,12 @@ fun NowPlayingScreen(playback: PlaybackController, onBack: () -> Unit, onQueue: 
             TextButton(onClick = onQueue) { Text(stringResource(R.string.queue_title)) }
         }
         Text(stringResource(R.string.now_playing), style = MaterialTheme.typography.titleLarge)
+        if (state.errorMessage != null) Text(stringResource(R.string.player_error), color = MaterialTheme.colorScheme.error)
+        else if (!state.isConnected) Text(stringResource(R.string.player_connecting))
+        else if (state.isBuffering) Text(stringResource(R.string.player_buffering))
         if (metadata == null) {
-            Text(stringResource(R.string.no_songs))
+            if (libraryState != null && (libraryState.isScanning || libraryState.hasError || libraryState.songs.isEmpty())) LibraryStatus(libraryState)
+            else if (state.isConnected && state.errorMessage == null) Text(stringResource(R.string.queue_empty))
         } else {
             AlbumArt(metadata.artworkUri, Modifier.size(260.dp))
             Text(metadata.title?.toString() ?: stringResource(R.string.unknown_title), style = MaterialTheme.typography.headlineSmall)
