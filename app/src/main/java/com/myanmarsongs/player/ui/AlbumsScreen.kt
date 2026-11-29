@@ -50,6 +50,7 @@ fun AlbumsScreen(
         AlbumSongsScreen(
             album = selectedAlbum!!,
             songs = uiState.albumGroups[selectedAlbum] ?: emptyList(),
+            library = uiState,
             playbackController = playbackController,
             onBackClick = { selectedAlbum = null }
         )
@@ -67,21 +68,19 @@ fun AlbumsScreen(
             modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
         )
 
+        if (uiState.albumGroups.isNotEmpty() && (uiState.isScanning || uiState.hasError)) LibraryStatus(uiState)
         if (uiState.albumGroups.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = stringResource(R.string.no_albums),
-                    textAlign = TextAlign.Center
-                )
+                LibraryStatus(uiState, R.string.no_albums)
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize()
             ) {
-                items(uiState.albumGroups.keys.toList()) { album ->
+                items(uiState.albumGroups.keys.toList(), key = { it }) { album ->
                     val songs = uiState.albumGroups[album] ?: emptyList()
                     AlbumRow(
                         album = album,
@@ -142,6 +141,7 @@ private fun AlbumRow(
 private fun AlbumSongsScreen(
     album: String,
     songs: List<Song>,
+    library: MediaLibraryUiState,
     playbackController: PlaybackController,
     onBackClick: () -> Unit
 ) {
@@ -166,12 +166,13 @@ private fun AlbumSongsScreen(
             Text(text = stringResource(R.string.play_all))
         }
 
+        if (songs.isEmpty() || library.isScanning || library.hasError) LibraryStatus(library)
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 16.dp)
         ) {
-            itemsIndexed(songs) { index, song ->
+            itemsIndexed(songs, key = { _, song -> song.audioId }) { index, song ->
                 SongRow(
                     song = song,
                     onClick = { playbackController.playSongs(songs, index) }
