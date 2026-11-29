@@ -1,6 +1,13 @@
 package com.myanmarsongs.player.ui
 
 import android.app.Application
+import android.content.Intent
+import android.net.Uri
+import com.myanmarsongs.player.core.data.local.AppDatabase
+import com.myanmarsongs.player.core.data.local.entity.SettingEntity
+import com.myanmarsongs.player.player.PlaybackController
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.myanmarsongs.player.core.media.MediaStoreScanner
@@ -29,6 +36,9 @@ data class MediaLibraryUiState(
     val hasPermission: Boolean = false,
     val isScanning: Boolean = false,
     val hasError: Boolean = false,
+    val scanCompleted: Boolean = false,
+    val folderUri: String? = null,
+    val settingsError: Boolean = false,
     val sortOrder: SongSortOrder = SongSortOrder.TITLE,
     val sortedSongs: List<Song> = emptyList(),
     val artistGroups: Map<String, List<Song>> = emptyMap(),
@@ -43,6 +53,10 @@ class MediaLibraryViewModel(
 ) : AndroidViewModel(application) {
 
     private val scanner = MediaStoreScanner(application)
+    private val database = AppDatabase.getInstance(application)
+    private val settings = database.settingsDao()
+    private var resumeAttempted = false
+    private var scopeJob: Job? = null
 
     private val _uiState = MutableStateFlow(
         MediaLibraryUiState(
@@ -74,6 +88,7 @@ class MediaLibraryViewModel(
     }
 
     fun refreshSongs() {
+        if (scopeJob?.isActive == true) return
         scanJob?.cancel()
 
         val granted = MediaStoreScanner.hasPermission(
@@ -88,12 +103,15 @@ class MediaLibraryViewModel(
         _uiState.value = _uiState.value.copy(
             hasPermission = true,
             isScanning = true,
+            scanCompleted = false,
             hasError = false
         )
 
         scanJob = viewModelScope.launch {
             try {
-                scanner.refreshSongs().collect { songs ->
+                val folder = settings.getSetting("scan_folder_uri")
+                _uiState.value = _uiState.value.copy(folderUri = folder, songs = emptyList(), sortedSongs = emptyList(), artistGroups = emptyMap(), albumGroups = emptyMap(), searchResults = LibrarySearchResults())
+                scanner.refreshSongs(folderUri = folder?.let(Uri::parse)).collect { songs ->
                     val stillGranted = MediaStoreScanner.hasPermission(
                         getApplication<Application>()
                     )
@@ -133,7 +151,8 @@ class MediaLibraryViewModel(
                         emptyList()
                     },
                     hasPermission = stillGranted,
-                    isScanning = false
+                    isScanning = false,
+                    scanCompleted = stillGranted
                 )
 
             } catch (exception: CancellationException) {
@@ -150,6 +169,59 @@ class MediaLibraryViewModel(
                     hasError = stillGranted
                 )
             }
+        }
+    }
+
+    fun changeScanFolder(uri: Uri?) {
+        if (scopeJob?.isActive == true) return
+        scanJob?.cancel()
+        scopeJob = viewModelScope.launch {
+            val resolver = getApplication<Application>().contentResolver
+            try {
+                val old = settings.getSetting("scan_folder_uri")
+                if (uri != null) {
+                    require(uri.authority == "com.android.externalstorage.documents")
+                    resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    settings.saveSetting(SettingEntity("scan_folder_uri", uri.toString()))
+                } else {
+                    settings.deleteSetting("scan_folder_uri")
+                }
+                if (old != null && old != uri?.toString()) {
+                    runCatching { resolver.releasePersistableUriPermission(Uri.parse(old), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                }
+                _uiState.value = _uiState.value.copy(folderUri = uri?.toString(), settingsError = false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _uiState.value = _uiState.value.copy(settingsError = true, isScanning = false)
+            } finally {
+                scopeJob = null
+                refreshSongs()
+            }
+        }
+    }
+
+    fun dismissSettingsError() {
+        _uiState.value = _uiState.value.copy(settingsError = false)
+    }
+
+    suspend fun resumeLastPlayed(playback: PlaybackController) {
+        if (resumeAttempted || !_uiState.value.scanCompleted) return
+        val connected = withTimeoutOrNull(10000) { playback.uiState.first { it.isConnected } } ?: return
+        if (resumeAttempted) return
+        resumeAttempted = true
+        if (connected.currentMediaItem != null || connected.queue.isNotEmpty()) return
+        try {
+            val last = database.recentlyPlayedDao().getLastPlayed() ?: return
+            val songs = _uiState.value.sortedSongs
+            val index = songs.indexOfFirst { it.audioId == last.audioId }
+            if (index < 0 || playback.uiState.value.currentMediaItem != null || playback.uiState.value.queue.isNotEmpty()) return
+            playback.playSongs(songs, index)
+            // Step 7 records the position at playback start, not a saved stopping position.
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // An unavailable history record should never prevent opening the library.
         }
     }
 
