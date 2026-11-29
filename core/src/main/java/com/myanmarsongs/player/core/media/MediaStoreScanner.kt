@@ -112,150 +112,144 @@ class MediaStoreScanner(context: Context) {
             "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC, " +
                 "${MediaStore.Audio.Media._ID} ASC"
 
-        try {
-            resolver.query(
-                collectionUri,
-                projection,
-                selection,
-                null,
-                sortOrder
-            )?.use { cursor ->
+        resolver.query(
+            collectionUri,
+            projection,
+            selection,
+            null,
+            sortOrder
+        )?.use { cursor ->
 
-                val idIndex = cursor.getColumnIndexOrThrow(
-                    MediaStore.Audio.Media._ID
-                )
+            val idIndex = cursor.getColumnIndexOrThrow(
+                MediaStore.Audio.Media._ID
+            )
 
-                val titleIndex = cursor.getColumnIndexOrThrow(
-                    MediaStore.Audio.Media.TITLE
-                )
+            val titleIndex = cursor.getColumnIndexOrThrow(
+                MediaStore.Audio.Media.TITLE
+            )
 
-                val artistIndex = cursor.getColumnIndexOrThrow(
-                    MediaStore.Audio.Media.ARTIST
-                )
+            val artistIndex = cursor.getColumnIndexOrThrow(
+                MediaStore.Audio.Media.ARTIST
+            )
 
-                val albumIndex = cursor.getColumnIndexOrThrow(
-                    MediaStore.Audio.Media.ALBUM
-                )
+            val albumIndex = cursor.getColumnIndexOrThrow(
+                MediaStore.Audio.Media.ALBUM
+            )
 
-                val albumIdIndex = cursor.getColumnIndexOrThrow(
-                    MediaStore.Audio.Media.ALBUM_ID
-                )
+            val albumIdIndex = cursor.getColumnIndexOrThrow(
+                MediaStore.Audio.Media.ALBUM_ID
+            )
 
-                val durationIndex = cursor.getColumnIndexOrThrow(
-                    MediaStore.Audio.Media.DURATION
-                )
+            val durationIndex = cursor.getColumnIndexOrThrow(
+                MediaStore.Audio.Media.DURATION
+            )
 
-                val dateAddedIndex = cursor.getColumnIndexOrThrow(
-                    MediaStore.Audio.Media.DATE_ADDED
-                )
+            val dateAddedIndex = cursor.getColumnIndexOrThrow(
+                MediaStore.Audio.Media.DATE_ADDED
+            )
 
-                val displayNameIndex = cursor.getColumnIndexOrThrow(
-                    MediaStore.Audio.Media.DISPLAY_NAME
-                )
+            val displayNameIndex = cursor.getColumnIndexOrThrow(
+                MediaStore.Audio.Media.DISPLAY_NAME
+            )
 
-                while (cursor.moveToNext()) {
+            while (cursor.moveToNext()) {
 
-                    currentCoroutineContext().ensureActive()
+                currentCoroutineContext().ensureActive()
 
-                    if (folderUri != null) {
-                        val prefix = folderPrefix.orEmpty()
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            val volume = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.VOLUME_NAME))
-                            val relativePath = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.RELATIVE_PATH)).orEmpty()
-                            if (!volume.equals(folderVolume, ignoreCase = true) || !relativePath.startsWith(prefix)) continue
-                        } else {
-                            val path = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)).orEmpty()
-                            if (!path.startsWith(prefix)) continue
-                        }
-                    }
-
-                    val audioId = cursor.getLong(idIndex)
-
-                    val displayName =
-                        normalizeMetadata(
-                            cursor.getString(displayNameIndex)
-                        )
-
-                    val fallbackTitle = displayName
-                        ?.substringBeforeLast('.')
-                        ?.takeIf { it.isNotBlank() }
-                        ?: Song.UNKNOWN_TITLE
-
-                    val title = normalizeMetadata(
-                        cursor.getString(titleIndex)
-                    ) ?: fallbackTitle
-
-                    val artist = normalizeMetadata(
-                        cursor.getString(artistIndex)
-                    ) ?: Song.UNKNOWN_ARTIST
-
-                    val album = normalizeMetadata(
-                        cursor.getString(albumIndex)
-                    ) ?: Song.UNKNOWN_ALBUM
-
-                    val albumId = if (
-                        cursor.isNull(albumIdIndex)
-                    ) {
-                        null
+                if (folderUri != null) {
+                    val prefix = folderPrefix.orEmpty()
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        val volume = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.VOLUME_NAME))
+                        val relativePath = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.RELATIVE_PATH)).orEmpty()
+                        if (!volume.equals(folderVolume, ignoreCase = true) || !relativePath.startsWith(prefix)) continue
                     } else {
-                        cursor.getLong(albumIdIndex)
-                            .takeIf { it > 0L }
-                    }
-
-                    val durationMs = cursor
-                        .getLong(durationIndex)
-                        .coerceAtLeast(0L)
-
-                    val dateAdded = cursor
-                        .getLong(dateAddedIndex)
-                        .coerceAtLeast(0L)
-
-                    val fileUri = ContentUris.withAppendedId(
-                        collectionUri,
-                        audioId
-                    )
-
-                    val albumArtUri = albumId?.let { id ->
-
-                        if (albumArtCache.containsKey(id)) {
-
-                            albumArtCache[id]
-
-                        } else {
-
-                            findAlbumArtUri(id).also { uri ->
-                                albumArtCache[id] = uri
-                            }
-                        }
-                    }
-
-                    songs.add(
-                        Song(
-                            audioId = audioId,
-                            title = title,
-                            artist = artist,
-                            album = album,
-                            durationMs = durationMs,
-                            dateAdded = dateAdded,
-                            fileUri = fileUri,
-                            albumArtUri = albumArtUri,
-                            albumId = albumId
-                        )
-                    )
-
-                    if (songs.size % batchSize == 0) {
-                        emit(songs.toList())
-                        yield()
+                        val path = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)).orEmpty()
+                        if (!path.startsWith(prefix)) continue
                     }
                 }
+
+                val audioId = cursor.getLong(idIndex)
+
+                val displayName =
+                    normalizeMetadata(
+                        cursor.getString(displayNameIndex)
+                    )
+
+                val fallbackTitle = displayName
+                    ?.substringBeforeLast('.')
+                    ?.takeIf { it.isNotBlank() }
+                    ?: Song.UNKNOWN_TITLE
+
+                val title = normalizeMetadata(
+                    cursor.getString(titleIndex)
+                ) ?: fallbackTitle
+
+                val artist = normalizeMetadata(
+                    cursor.getString(artistIndex)
+                ) ?: Song.UNKNOWN_ARTIST
+
+                val album = normalizeMetadata(
+                    cursor.getString(albumIndex)
+                ) ?: Song.UNKNOWN_ALBUM
+
+                val albumId = if (
+                    cursor.isNull(albumIdIndex)
+                ) {
+                    null
+                } else {
+                    cursor.getLong(albumIdIndex)
+                        .takeIf { it > 0L }
+                }
+
+                val durationMs = cursor
+                    .getLong(durationIndex)
+                    .coerceAtLeast(0L)
+
+                val dateAdded = cursor
+                    .getLong(dateAddedIndex)
+                    .coerceAtLeast(0L)
+
+                val fileUri = ContentUris.withAppendedId(
+                    collectionUri,
+                    audioId
+                )
+
+                val albumArtUri = albumId?.let { id ->
+
+                    if (albumArtCache.containsKey(id)) {
+
+                        albumArtCache[id]
+
+                    } else {
+
+                        findAlbumArtUri(id).also { uri ->
+                            albumArtCache[id] = uri
+                        }
+                    }
+                }
+
+                songs.add(
+                    Song(
+                        audioId = audioId,
+                        title = title,
+                        artist = artist,
+                        album = album,
+                        durationMs = durationMs,
+                        dateAdded = dateAdded,
+                        fileUri = fileUri,
+                        albumArtUri = albumArtUri,
+                        albumId = albumId
+                    )
+                )
+
+                if (songs.size % batchSize == 0) {
+                    emit(songs.toList())
+                    yield()
+                }
             }
+        } ?: error("MediaStore query unavailable")
 
-            emit(songs.toList())
-
-        } catch (_: SecurityException) {
-
-            emit(emptyList())
-        }
+        emit(songs.toList())
 
     }.flowOn(Dispatchers.IO)
 

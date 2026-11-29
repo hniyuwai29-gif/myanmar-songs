@@ -30,11 +30,11 @@ internal fun LyricsPanel(state: LyricsState, audioId: Long?, positionMs: Long) {
                 val index = lines.binarySearchBy(positionMs) { it.timeMs }
                 val current = if (index >= 0) index else -index - 2
                 LaunchedEffect(current) {
-                    if (current >= 0) list.scrollToItem(current)
+                    if (current >= 0 && lines[current].text.isNotEmpty()) list.scrollToItem(current)
                 }
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 160.dp), state = list) {
                     itemsIndexed(lines, key = { i, _ -> i }) { _, line ->
-                        val active = line.timeMs == lines.getOrNull(current)?.timeMs
+                        val active = line.text.isNotEmpty() && line.timeMs == lines.getOrNull(current)?.timeMs
                         Text(line.text,
                             color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                             fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)

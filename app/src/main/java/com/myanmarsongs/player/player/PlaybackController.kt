@@ -51,8 +51,7 @@ class PlaybackController(context: Context) {
 
     private var mediaController: MediaController? = null
 
-    private var pendingAction:
-        ((MediaController) -> Unit)? = null
+    private val pendingActions = ArrayDeque<(MediaController) -> Unit>()
 
     private val _uiState = MutableStateFlow(
         PlaybackUiState()
@@ -111,7 +110,7 @@ class PlaybackController(context: Context) {
 
                             controllerFuture = null
 
-                            pendingAction = null
+                            pendingActions.clear()
 
                             _uiState.value =
                                 PlaybackUiState()
@@ -138,17 +137,13 @@ class PlaybackController(context: Context) {
 
                         updateUiState(controller)
 
-                        val action = pendingAction
-
-                        pendingAction = null
-
-                        action?.invoke(controller)
+                        while (pendingActions.isNotEmpty()) pendingActions.removeFirst()(controller)
 
                     } catch (_: CancellationException) {
 
                         controllerFuture = null
 
-                        pendingAction = null
+                        pendingActions.clear()
 
                         _uiState.value =
                             PlaybackUiState()
@@ -157,7 +152,7 @@ class PlaybackController(context: Context) {
 
                         controllerFuture = null
 
-                        pendingAction = null
+                        pendingActions.clear()
 
                         _uiState.value = PlaybackUiState(
                             errorMessage =
@@ -212,7 +207,7 @@ class PlaybackController(context: Context) {
 
             } else {
 
-                pendingAction = action
+                pendingActions.addLast(action)
 
                 connectInternal()
             }
@@ -375,11 +370,16 @@ class PlaybackController(context: Context) {
     }
 
     fun addToQueue(song: Song) {
-        withController { controller ->
-
-            controller.addMediaItem(
+        mainExecutor.execute {
+            val action: (MediaController) -> Unit = { controller -> controller.addMediaItem(
                 SongMediaItemMapper.toMediaItem(song)
-            )
+            ) }
+            val controller = mediaController
+            if (controller?.isConnected == true) action(controller)
+            else {
+                pendingActions.addLast(action)
+                connectInternal()
+            }
         }
     }
 
@@ -490,7 +490,7 @@ class PlaybackController(context: Context) {
     fun refreshPlaybackPosition() {
         withController { controller ->
 
-            updateUiState(controller)
+            _uiState.value = _uiState.value.copy(positionMs = controller.currentPosition.coerceAtLeast(0L))
         }
     }
 
@@ -591,7 +591,7 @@ class PlaybackController(context: Context) {
     fun release() {
         mainExecutor.execute {
 
-            pendingAction = null
+            pendingActions.clear()
 
             mediaController?.removeListener(
                 playerListener

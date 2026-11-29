@@ -19,59 +19,22 @@ class PlaybackService : MediaSessionService() {
 
     private var exoPlayer: ExoPlayer? = null
 
-    private val failedMediaIds = mutableSetOf<String>()
-
     private val playerListener = object : Player.Listener {
-
         override fun onPlayerError(error: PlaybackException) {
-
             val player = exoPlayer ?: return
-
-            val failedIndex = player.currentMediaItemIndex
-
-            val failedMediaId = player.currentMediaItem?.mediaId
-
-            if (failedMediaId != null) {
-                failedMediaIds.add(failedMediaId)
-            }
-
-            if (player.mediaItemCount == 0) {
-                player.pause()
-                return
-            }
-
-            if (failedIndex !in 0 until player.mediaItemCount) {
-                player.pause()
-                return
-            }
-
-            val shouldContinuePlaying = player.playWhenReady
-
-            player.removeMediaItem(failedIndex)
-
-            if (player.mediaItemCount == 0) {
+            val failed = player.currentMediaItemIndex
+            if (failed !in 0 until player.mediaItemCount) return
+            val next = player.nextMediaItemIndex
+            val continuePlaying = player.playWhenReady
+            player.removeMediaItem(failed)
+            if (next == C.INDEX_UNSET || next == failed || player.mediaItemCount == 0) {
                 player.pause()
                 player.stop()
-                failedMediaIds.clear()
                 return
             }
-
-            val nextIndex = player.currentMediaItemIndex
-                .coerceIn(0, player.mediaItemCount - 1)
-
-            player.seekToDefaultPosition(nextIndex)
-
+            player.seekToDefaultPosition(if (next > failed) next - 1 else next)
             player.prepare()
-
-            player.playWhenReady = shouldContinuePlaying
-        }
-
-        override fun onPlaybackStateChanged(
-            playbackState: Int
-        ) {
-            if (playbackState == Player.STATE_READY) {
-                failedMediaIds.clear()
-            }
+            player.playWhenReady = continuePlaying
         }
     }
 
@@ -169,7 +132,6 @@ class PlaybackService : MediaSessionService() {
 
         exoPlayer = null
 
-        failedMediaIds.clear()
 
         super.onDestroy()
     }

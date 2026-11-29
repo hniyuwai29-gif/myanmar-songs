@@ -29,7 +29,7 @@ class LyricsRepository(context: Context) {
 
         val embedded = optional { app.contentResolver.openInputStream(uri)?.use(EmbeddedLyrics::read) }
             ?: return@withContext null
-        LyricsEntity(audioId, embedded, null, System.currentTimeMillis()).also { optional { dao.save(it) } }
+        LyricsEntity(audioId, embedded, null, System.currentTimeMillis())
     }
 
     private fun fetch(id: Long, artist: String, title: String, album: String, duration: Long): LyricsEntity? {

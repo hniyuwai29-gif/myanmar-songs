@@ -2,21 +2,21 @@
 <resources>
 
     <string name="app_name">Myanmar Songs</string>
-    <string name="app_subtitle">ကိုယ်ပိုင် သီချင်း Player</string>
+    <string name="app_subtitle">ကိုယ်ပိုင် သီချင်းဖွင့်စက်</string>
     <string name="app_description">သင်နှစ်သက်သော သီချင်းများကို တစ်နေရာတည်းမှာ နားဆင်ပါ။</string>
 
     <string name="permission_title">သီချင်းများကို ဝင်ရောက်ကြည့်ရှုရန် ခွင့်ပြုချက်လိုအပ်သည်</string>
     <string name="permission_body">ဖုန်းထဲရှိ သီချင်းဖိုင်များကို ရှာဖွေရန် အသံဖိုင်များ ဖတ်ရှုခွင့် ပေးရန် လိုအပ်ပါသည်။</string>
     <string name="permission_request_button">ခွင့်ပြုမည်</string>
     <string name="permission_denied_title">သီချင်းဖိုင်များ ဖတ်ရှုခွင့် မရသေးပါ</string>
-    <string name="permission_denied_body">သီချင်းများ ရှာဖွေနိုင်ရန် Settings ထဲတွင် အသံဖိုင်များ ဖတ်ရှုခွင့် ပေးပါ။</string>
-    <string name="permission_open_settings_button">Settings သို့ သွားမည်</string>
+    <string name="permission_denied_body">သီချင်းများ ရှာဖွေနိုင်ရန် ဆက်တင်များထဲတွင် အသံဖိုင်များ ဖတ်ရှုခွင့် ပေးပါ။</string>
+    <string name="permission_open_settings_button">ဆက်တင်များသို့ သွားမည်</string>
     <string name="permission_empty_list">သီချင်းစာရင်း အလွတ်ဖြစ်နေပါသည်။</string>
     <string name="permission_explanation">ဖုန်းထဲရှိ သီချင်းဖိုင်များကို ရှာဖွေရန် အသံဖိုင်များ ဖတ်ရှုခွင့် ပေးရန် လိုအပ်ပါသည်။</string>
     <string name="permission_allow">ခွင့်ပြုမည်</string>
     <string name="permission_open_settings">ဆက်တင်များဖွင့်ရန်</string>
-    <string name="permission_settings_guidance">ခွင့်ပြုချက် မရသေးပါက Settings → Apps → Myanmar Songs → Permissions သို့ သွားပြီး Music and audio သို့မဟုတ် Files and media ကို ခွင့်ပြုပေးပါ။</string>
-    <string name="permission_description">သင့်ဖုန်းပေါ်ရှိ သီချင်းများကို ရှာဖွေပြီး ဖွင့်နိုင်ရန် ခွင့်ပြုချက်လိုအပ်ပါသည်။</string>
+    <string name="permission_settings_guidance">ခွင့်ပြုချက် မရသေးပါက ဆက်တင်များ → အက်ပ်များ → Myanmar Songs → ခွင့်ပြုချက်များ သို့ သွားပြီး သီချင်းနှင့် အသံ သို့မဟုတ် ဖိုင်နှင့် မီဒီယာ ကို ခွင့်ပြုပေးပါ။</string>
+    <string name="permission_description">သင့်ဖုန်းပေါ်ရှိ သီချင်းများကို ရှာဖွေရန် အသံဖိုင်ဖတ်ရှုခွင့် လိုအပ်ပါသည်။ ခွင့်ပြုချက် ငြင်းထားပါက ဆက်တင်များကို ဖွင့်ပြီး ခွင့်ပြုချက်များတွင် အသံဖိုင် ဖတ်ရှုခွင့် ပေးပါ။</string>
     <string name="permission_grant">ခွင့်ပြုရန်</string>
 
     <string name="nav_all_songs">သီချင်းများ</string>
@@ -71,11 +71,11 @@
     <string name="playlist_rename">နာမည်ပြောင်းမယ်</string>
     <string name="playlist_delete">ဖျက်မယ်</string>
     <string name="playlist_delete_confirm">%1$s စာရင်းကို ဖျက်မလား။</string>
-    <string name="playlist_auto">အဆိုတော် playlist</string>
+    <string name="playlist_auto">အဆိုတော် သီချင်းစာရင်း</string>
     <string name="playlist_name">စာရင်းအမည်</string>
     <string name="playlist_save">သိမ်းမယ်</string>
     <string name="playlist_cancel">မလုပ်တော့ပါ</string>
-    <string name="playlist_add_song">Playlist ထဲ ထည့်မယ်</string>
+    <string name="playlist_add_song">သီချင်းစာရင်းထဲ ထည့်မယ်</string>
     <string name="playlist_remove">စာရင်းမှ ဖယ်မယ်</string>
     <string name="playlist_error">စာရင်း ပြင်ဆင်ရာတွင် အမှားဖြစ်ပါသည်။</string>
     <string name="nav_favorites">အကြိုက်ဆုံး</string>

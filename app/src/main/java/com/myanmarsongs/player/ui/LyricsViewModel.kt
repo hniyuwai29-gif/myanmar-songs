@@ -46,9 +46,9 @@ internal fun parseLrc(value: String?): List<LyricLine> {
             match = next
         }
         val text = row.substring(end).trim()
-        if (text.isNotEmpty()) times.forEach { lines += LyricLine(it, text) }
+        times.forEach { lines += LyricLine(it, text) }
     }
-    return lines.sortedBy { it.timeMs }
+    return if (lines.any { it.text.isNotBlank() }) lines.sortedBy { it.timeMs } else emptyList()
 }
 
 internal class LyricsViewModel(application: Application) : AndroidViewModel(application) {

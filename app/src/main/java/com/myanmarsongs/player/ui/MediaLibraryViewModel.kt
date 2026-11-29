@@ -7,7 +7,8 @@ import com.myanmarsongs.player.core.data.local.AppDatabase
 import com.myanmarsongs.player.core.data.local.entity.SettingEntity
 import com.myanmarsongs.player.player.PlaybackController
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.myanmarsongs.player.core.media.MediaStoreScanner
@@ -119,24 +120,17 @@ class MediaLibraryViewModel(
                     val visibleSongs =
                         if (stillGranted) songs else emptyList()
 
-                    _uiState.value = _uiState.value.copy(
+                    val artists = withContext(Dispatchers.Default) { SongGrouping.groupByArtist(visibleSongs) }
+                    val albums = withContext(Dispatchers.Default) { SongGrouping.groupByAlbum(visibleSongs) }
+                    val current = _uiState.value
+                    _uiState.value = current.copy(
                         songs = visibleSongs,
                         hasPermission = stillGranted,
                         isScanning = stillGranted,
-                        sortedSongs = sortSongs(
-                            visibleSongs,
-                            _uiState.value.sortOrder
-                        ),
-                        artistGroups = SongGrouping.groupByArtist(
-                            visibleSongs
-                        ),
-                        albumGroups = SongGrouping.groupByAlbum(
-                            visibleSongs
-                        ),
-                        searchResults = searchSongs(
-                            visibleSongs,
-                            _uiState.value.searchQuery
-                        )
+                        sortedSongs = sortSongs(visibleSongs, current.sortOrder),
+                        artistGroups = artists,
+                        albumGroups = albums,
+                        searchResults = searchSongs(visibleSongs, current.searchQuery, artists.keys, albums.keys)
                     )
                 }
 
@@ -207,7 +201,7 @@ class MediaLibraryViewModel(
 
     suspend fun resumeLastPlayed(playback: PlaybackController) {
         if (resumeAttempted || !_uiState.value.scanCompleted) return
-        val connected = withTimeoutOrNull(10000) { playback.uiState.first { it.isConnected } } ?: return
+        val connected = playback.uiState.first { it.isConnected }
         if (resumeAttempted) return
         resumeAttempted = true
         if (connected.currentMediaItem != null || connected.queue.isNotEmpty()) return
@@ -261,7 +255,9 @@ class MediaLibraryViewModel(
 
     private fun searchSongs(
         songs: List<Song>,
-        query: String
+        query: String,
+        artists: Set<String> = _uiState.value.artistGroups.keys,
+        albums: Set<String> = _uiState.value.albumGroups.keys
     ): LibrarySearchResults {
         val trimmedQuery = query.trim()
         if (trimmedQuery.isEmpty()) {
@@ -275,14 +271,8 @@ class MediaLibraryViewModel(
         }
         return LibrarySearchResults(
             songs = matchingSongs,
-            artists = matchingSongs
-                .map { it.artist }
-                .distinct()
-                .sortedWith(String.CASE_INSENSITIVE_ORDER),
-            albums = matchingSongs
-                .map { it.album }
-                .distinct()
-                .sortedWith(String.CASE_INSENSITIVE_ORDER)
+            artists = artists.filter { it.contains(trimmedQuery, ignoreCase = true) },
+            albums = albums.filter { it.contains(trimmedQuery, ignoreCase = true) }
         )
     }
 

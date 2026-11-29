@@ -4,41 +4,14 @@ import com.myanmarsongs.player.core.model.Song
 
 object SongGrouping {
 
-    fun groupByArtist(
-        songs: List<Song>
-    ): Map<String, List<Song>> {
+    fun groupByArtist(songs: List<Song>): Map<String, List<Song>> =
+        groups(songs) { it.artist.ifBlank { Song.UNKNOWN_ARTIST } }
 
-        return songs
-            .groupBy { song ->
-                song.artist.ifBlank {
-                    Song.UNKNOWN_ARTIST
-                }
-            }
-            .toSortedMap(
-                String.CASE_INSENSITIVE_ORDER
-            )
-            .mapValues { (_, artistSongs) ->
-                sortByTitle(artistSongs)
-            }
-    }
+    fun groupByAlbum(songs: List<Song>): Map<String, List<Song>> =
+        groups(songs) { it.album.ifBlank { Song.UNKNOWN_ALBUM } }
 
-    fun groupByAlbum(
-        songs: List<Song>
-    ): Map<String, List<Song>> {
-
-        return songs
-            .groupBy { song ->
-                song.album.ifBlank {
-                    Song.UNKNOWN_ALBUM
-                }
-            }
-            .toSortedMap(
-                String.CASE_INSENSITIVE_ORDER
-            )
-            .mapValues { (_, albumSongs) ->
-                sortByTitle(albumSongs)
-            }
-    }
+    private fun groups(songs: List<Song>, name: (Song) -> String): Map<String, List<Song>> =
+        sortByTitle(songs).groupByTo(sortedMapOf(String.CASE_INSENSITIVE_ORDER), name)
 
     fun sortByTitle(
         songs: List<Song>
